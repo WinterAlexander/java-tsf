@@ -1,4 +1,4 @@
-package com.winteralexander.tsf;
+package com.winteralexander.java.tsf;
 
 import org.junit.Test;
 
@@ -8,19 +8,18 @@ import java.io.InputStream;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
 /**
- * Tests the TinySoundFont wrapper and the bundled native library.
- *
- * @author Alexander Winter
+ * Unit tests for {@link TinySoundFont}
  */
 public class TinySoundFontTest {
+	private static final int TEST_SAMPLE_RATE = 44100;
+
 	@Test
 	public void rendersAudio() throws IOException {
 		byte[] soundbank = readResource("/test.sf2");
 
-		try(TinySoundFont soundFont = TinySoundFont.load(soundbank, 44100)) {
+		try(TinySoundFont soundFont = TinySoundFont.load(soundbank, TEST_SAMPLE_RATE, false)) {
 			soundFont.setPreset(0, 0, false);
 			soundFont.noteOn(0, 69, 1.0f);
 
@@ -39,9 +38,33 @@ public class TinySoundFontTest {
 	}
 
 	@Test
+	public void rendersStereoAudio() throws IOException {
+		byte[] soundbank = readResource("/test.sf2");
+
+		try(TinySoundFont soundFont = TinySoundFont.load(soundbank, TEST_SAMPLE_RATE, true)) {
+			assertEquals(2, soundFont.getChannels());
+			soundFont.setPreset(0, 0, false);
+			soundFont.setPan(0, 0.25f);
+			soundFont.noteOn(0, 69, 1.0f);
+
+			short[] buffer = new short[8192];
+			soundFont.render(buffer);
+
+			boolean nonZero = false;
+			for(short sample : buffer)
+				if(sample != 0) {
+					nonZero = true;
+					break;
+				}
+
+			assertTrue("The rendered stereo buffer is silent", nonZero);
+		}
+	}
+
+	@Test
 	public void closeIsIdempotent() throws IOException {
 		byte[] soundbank = readResource("/test.sf2");
-		TinySoundFont soundFont = TinySoundFont.load(soundbank);
+		TinySoundFont soundFont = TinySoundFont.load(soundbank, TEST_SAMPLE_RATE, true);
 
 		soundFont.close();
 		soundFont.close();
@@ -49,49 +72,29 @@ public class TinySoundFontTest {
 		assertTrue(soundFont.isClosed());
 	}
 
-	@Test
+	@Test(expected = IllegalStateException.class)
 	public void renderingAfterCloseFails() throws IOException {
 		byte[] soundbank = readResource("/test.sf2");
-		TinySoundFont soundFont = TinySoundFont.load(soundbank);
+		TinySoundFont soundFont = TinySoundFont.load(soundbank, TEST_SAMPLE_RATE, true);
 		soundFont.close();
 
-		try {
-			soundFont.render(new short[16]);
-			fail("Expected IllegalStateException");
-		} catch(IllegalStateException ignored) {
-			// Expected
-		}
+		soundFont.render(new short[16]);
 	}
 
-	@Test
+	@Test(expected = IllegalArgumentException.class)
 	public void rejectsInvalidFrameCount() throws IOException {
 		byte[] soundbank = readResource("/test.sf2");
 
-		try(TinySoundFont soundFont = TinySoundFont.load(soundbank)) {
-			try {
-				soundFont.render(new short[16], 17);
-				fail("Expected IllegalArgumentException");
-			} catch(IllegalArgumentException ignored) {
-				// Expected
-			}
+		try(TinySoundFont soundFont = TinySoundFont.load(soundbank, TEST_SAMPLE_RATE, true)) {
+			soundFont.render(new short[16], 17);
 		}
 	}
 
-	@Test
+	@Test(expected = IllegalArgumentException.class)
 	public void rejectsInvalidSampleRate() throws IOException {
 		byte[] soundbank = readResource("/test.sf2");
 
-		try {
-			TinySoundFont.load(soundbank, 0);
-			fail("Expected IllegalArgumentException");
-		} catch(IllegalArgumentException ignored) {
-			// Expected
-		}
-	}
-
-	@Test
-	public void defaultSampleRateIs44100() {
-		assertEquals(44100, TinySoundFont.DEFAULT_SAMPLE_RATE);
+		TinySoundFont.load(soundbank, 0, true);
 	}
 
 	private static byte[] readResource(String path) throws IOException {

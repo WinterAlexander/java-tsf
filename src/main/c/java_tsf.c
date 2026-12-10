@@ -6,8 +6,8 @@
 #include "tsf.h"
 
 JNIEXPORT jlong JNICALL
-Java_com_winteralexander_tsf_TinySoundFont_nativeCreate(
-		JNIEnv* env, jclass clazz, jbyteArray data, jint sampleRate) {
+Java_com_winteralexander_java_tsf_TinySoundFont_nativeCreate(
+		JNIEnv* env, jclass clazz, jbyteArray data, jint sampleRate, jint outputMode) {
 	(void)clazz;
 
 	jsize size = (*env)->GetArrayLength(env, data);
@@ -21,13 +21,16 @@ Java_com_winteralexander_tsf_TinySoundFont_nativeCreate(
 	if(soundFont == NULL)
 		return 0;
 
-	tsf_set_output(soundFont, TSF_MONO, sampleRate, 0.0f);
+	tsf_set_output(soundFont,
+			outputMode == 1 ? TSF_STEREO_INTERLEAVED : TSF_MONO,
+			sampleRate,
+			0.0f);
 	tsf_set_max_voices(soundFont, 64);
 	return (jlong)(intptr_t)soundFont;
 }
 
 JNIEXPORT void JNICALL
-Java_com_winteralexander_tsf_TinySoundFont_nativeDispose(
+Java_com_winteralexander_java_tsf_TinySoundFont_nativeDispose(
 		JNIEnv* env, jclass clazz, jlong handle) {
 	(void)env;
 	(void)clazz;
@@ -35,7 +38,7 @@ Java_com_winteralexander_tsf_TinySoundFont_nativeDispose(
 }
 
 JNIEXPORT void JNICALL
-Java_com_winteralexander_tsf_TinySoundFont_nativeSetPreset(
+Java_com_winteralexander_java_tsf_TinySoundFont_nativeSetPreset(
 		JNIEnv* env, jclass clazz, jlong handle, jint channel, jint preset, jboolean drums) {
 	(void)env;
 	(void)clazz;
@@ -43,7 +46,15 @@ Java_com_winteralexander_tsf_TinySoundFont_nativeSetPreset(
 }
 
 JNIEXPORT void JNICALL
-Java_com_winteralexander_tsf_TinySoundFont_nativeNoteOn(
+Java_com_winteralexander_java_tsf_TinySoundFont_nativeSetPan(
+		JNIEnv* env, jclass clazz, jlong handle, jint channel, jfloat pan) {
+	(void)env;
+	(void)clazz;
+	tsf_channel_set_pan((tsf*)(intptr_t)handle, channel, pan);
+}
+
+JNIEXPORT void JNICALL
+Java_com_winteralexander_java_tsf_TinySoundFont_nativeNoteOn(
 		JNIEnv* env, jclass clazz, jlong handle, jint channel, jint key, jfloat velocity) {
 	(void)env;
 	(void)clazz;
@@ -51,7 +62,7 @@ Java_com_winteralexander_tsf_TinySoundFont_nativeNoteOn(
 }
 
 JNIEXPORT void JNICALL
-Java_com_winteralexander_tsf_TinySoundFont_nativeNoteOff(
+Java_com_winteralexander_java_tsf_TinySoundFont_nativeNoteOff(
 		JNIEnv* env, jclass clazz, jlong handle, jint channel, jint key) {
 	(void)env;
 	(void)clazz;
@@ -59,7 +70,7 @@ Java_com_winteralexander_tsf_TinySoundFont_nativeNoteOff(
 }
 
 JNIEXPORT void JNICALL
-Java_com_winteralexander_tsf_TinySoundFont_nativeAllNotesOff(
+Java_com_winteralexander_java_tsf_TinySoundFont_nativeAllNotesOff(
 		JNIEnv* env, jclass clazz, jlong handle) {
 	(void)env;
 	(void)clazz;
@@ -67,7 +78,7 @@ Java_com_winteralexander_tsf_TinySoundFont_nativeAllNotesOff(
 }
 
 JNIEXPORT void JNICALL
-Java_com_winteralexander_tsf_TinySoundFont_nativeRender(
+Java_com_winteralexander_java_tsf_TinySoundFont_nativeRender(
 		JNIEnv* env, jclass clazz, jlong handle, jshortArray output, jint frames) {
 	(void)clazz;
 

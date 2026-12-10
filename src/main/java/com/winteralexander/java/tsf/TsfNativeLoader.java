@@ -1,4 +1,4 @@
-package com.winteralexander.tsf;
+package com.winteralexander.java.tsf;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -16,7 +16,7 @@ import java.util.zip.CRC32;
  * {@code natives/android-*} resources into its {@code jniLibs}. Otherwise the
  * library is extracted from the jar to a temporary file.
  *
- * @author Alexander Winter
+ * 
  */
 final class TsfNativeLoader {
 	private static boolean loaded = false;
