@@ -15,14 +15,14 @@ build() {
 	local minVersion="$4"
 	local sysroot
 	sysroot="$(xcrun --sdk "$sdk" --show-sdk-path)"
-	local object
-	object="$(mktemp)"
+	local tmp
+	tmp="$(mktemp -d)"
 	xcrun --sdk "$sdk" clang -arch "$arch" -isysroot "$sysroot" "$minVersion" \
 		-O2 -fPIC -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" -I"$SRC" \
-		-c "$SRC/java_tsf.c" -o "$object"
-	/usr/bin/libtool -static -o "$OUT/$platform/libtsf.a" "$object"
+		-c "$SRC/java_tsf.c" -o "$tmp/java_tsf.o"
+	/usr/bin/libtool -static -o "$OUT/$platform/libtsf.a" "$tmp/java_tsf.o"
 	xcrun strip -S "$OUT/$platform/libtsf.a"
-	rm -f "$object"
+	rm -rf "$tmp"
 }
 
 build iphoneos arm64 ios-arm64 "-miphoneos-version-min=13.0"
