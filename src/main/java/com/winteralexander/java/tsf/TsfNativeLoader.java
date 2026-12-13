@@ -27,6 +27,11 @@ final class TsfNativeLoader {
 		if(loaded)
 			return;
 
+		if(isIOS()) {
+			loaded = true;
+			return;
+		}
+
 		String platform = getPlatform();
 		String fileName = getFileName(platform);
 
@@ -185,5 +190,11 @@ final class TsfNativeLoader {
 		String vendor = System.getProperty("java.specification.vendor", "")
 				.toLowerCase(Locale.ROOT);
 		return vm.contains("dalvik") || vm.contains("art") || vendor.contains("android");
+	}
+
+	private static boolean isIOS() {
+		String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+		String vm = System.getProperty("java.vm.name", "").toLowerCase(Locale.ROOT);
+		return os.contains("ios") || vm.contains("robovm");
 	}
 }
