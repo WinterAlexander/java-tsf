@@ -1,0 +1,41 @@
+name: iOS Natives
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ ios-natives ]
+    paths:
+      - '.github/workflows/ios-natives.yml'
+      - 'build-ios-natives.sh'
+      - 'src/main/c/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v6
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build iOS natives
+        run: ./build-ios-natives.sh
+
+      - name: Build with Maven
+        run: mvn --batch-mode --update-snapshots package
+
+      - name: Upload iOS natives
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-tsf-ios-natives
+          path: src/main/resources/natives/ios-*/libtsf.a

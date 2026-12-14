@@ -10,13 +10,6 @@ import java.util.zip.CRC32;
 
 /**
  * Loads the TinySoundFont native library bundled in the jar.
- * <p>
- * On Android the library is first looked up as a regular JNI library, which
- * works when the application packages the native libraries from the
- * {@code natives/android-*} resources into its {@code jniLibs}. Otherwise the
- * library is extracted from the jar to a temporary file.
- *
- * 
  */
 final class TsfNativeLoader {
 	private static boolean loaded = false;
@@ -26,6 +19,12 @@ final class TsfNativeLoader {
 	static synchronized void load() {
 		if(loaded)
 			return;
+
+		if(isIOS()) {
+			// RoboVM app is statically linked
+			loaded = true;
+			return;
+		}
 
 		String platform = getPlatform();
 		String fileName = getFileName(platform);
@@ -185,5 +184,10 @@ final class TsfNativeLoader {
 		String vendor = System.getProperty("java.specification.vendor", "")
 				.toLowerCase(Locale.ROOT);
 		return vm.contains("dalvik") || vm.contains("art") || vendor.contains("android");
+	}
+
+	private static boolean isIOS() {
+		String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+		return os.contains("ios");
 	}
 }
