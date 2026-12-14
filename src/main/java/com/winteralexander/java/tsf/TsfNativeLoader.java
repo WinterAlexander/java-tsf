@@ -194,7 +194,6 @@ final class TsfNativeLoader {
 
 	private static boolean isIOS() {
 		String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-		String vm = System.getProperty("java.vm.name", "").toLowerCase(Locale.ROOT);
-		return os.contains("ios") || vm.contains("robovm");
+		return os.contains("ios");
 	}
 }
