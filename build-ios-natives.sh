@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SRC="$ROOT/src/main/c"
-OUT="$ROOT/src/main/resources/natives"
+OUT="$ROOT/src/main/resources/META-INF/robovm/ios"
 JAVA_HOME="${JAVA_HOME:?JAVA_HOME must be set to a JDK}"
 
 mkdir -p "$OUT/ios-arm64" "$OUT/ios-simulator-arm64" "$OUT/ios-simulator-x86_64"

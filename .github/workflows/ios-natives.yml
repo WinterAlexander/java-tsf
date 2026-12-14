@@ -38,4 +38,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: java-tsf-ios-natives
-          path: src/main/resources/natives/ios-*/libtsf.a
+          path: src/main/resources/META-INF/robovm/ios/ios-*/libtsf.a
