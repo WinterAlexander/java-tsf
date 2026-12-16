@@ -13,7 +13,7 @@ import static org.junit.Assert.assertTrue;
  * Unit tests for {@link TinySoundFont}
  */
 public class TinySoundFontTest {
-	private static final int TEST_SAMPLE_RATE = 44100;
+	private static final int TEST_SAMPLE_RATE = 44_100;
 
 	@Test
 	public void rendersAudio() throws IOException {
@@ -23,7 +23,7 @@ public class TinySoundFontTest {
 			soundFont.setPreset(0, 0, false);
 			soundFont.noteOn(0, 69, 1.0f);
 
-			short[] buffer = new short[8192];
+			short[] buffer = new short[8_192];
 			soundFont.render(buffer);
 
 			boolean nonZero = false;
@@ -47,7 +47,7 @@ public class TinySoundFontTest {
 			soundFont.setPan(0, 0.25f);
 			soundFont.noteOn(0, 69, 1.0f);
 
-			short[] buffer = new short[8192];
+			short[] buffer = new short[8_192];
 			soundFont.render(buffer);
 
 			boolean nonZero = false;
@@ -103,7 +103,7 @@ public class TinySoundFontTest {
 				throw new IOException("Missing test resource: " + path);
 
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
-			byte[] buffer = new byte[8192];
+			byte[] buffer = new byte[8_192];
 			int read;
 			while((read = in.read(buffer)) != -1)
 				out.write(buffer, 0, read);
