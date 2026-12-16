@@ -110,8 +110,8 @@ public final class TinySoundFont implements AutoCloseable {
 		Objects.requireNonNull(buffer, "buffer");
 
 		if(frames < 0 || (long)frames * channels > buffer.length)
-			throw new IllegalArgumentException("Invalid frame count " + frames
-					+ " for " + channels + "-channel buffer of " + buffer.length);
+			throw new IllegalArgumentException("Invalid frame count " + frames + " for " + channels
+					+ "-channel buffer of " + buffer.length);
 
 		nativeRender(handle, buffer, frames);
 	}

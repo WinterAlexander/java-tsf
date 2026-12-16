@@ -61,15 +61,14 @@ final class TsfNativeLoader {
 			if(in == null)
 				throw new UnsatisfiedLinkError("Native library not found: " + resource);
 
-			ByteArrayOutputStream out = new ByteArrayOutputStream(65536);
-			byte[] buffer = new byte[8192];
+			ByteArrayOutputStream out = new ByteArrayOutputStream(65_536);
+			byte[] buffer = new byte[8_192];
 			int read;
 			while((read = in.read(buffer)) != -1)
 				out.write(buffer, 0, read);
 			return out.toByteArray();
 		} catch(IOException ex) {
-			throw new UnsatisfiedLinkError("Could not read native library " + resource
-					+ ": " + ex);
+			throw new UnsatisfiedLinkError("Could not read native library " + resource + ": " + ex);
 		}
 	}
 
@@ -89,8 +88,8 @@ final class TsfNativeLoader {
 		try(FileOutputStream out = new FileOutputStream(tmp)) {
 			out.write(data);
 		} catch(IOException ex) {
-			throw new UnsatisfiedLinkError("Could not extract native library "
-					+ fileName + ": " + ex);
+			throw new UnsatisfiedLinkError("Could not extract native library " + fileName + ": "
+					+ ex);
 		}
 
 		if(file.exists() && !file.delete())
